@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Assistente de Entrevistas Jornalísticas</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background: #f4f4f4;
+    }
+
+    h1 {
+      color: #222;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 15px;
+    }
+
+    button {
+      background: #222;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #444;
+    }
+
+    #resultado {
+      margin-top: 25px;
+      background: white;
+      padding: 20px;
+      border-left: 5px solid #222;
+    }
+
+    .bloco {
+      margin-bottom: 20px;
+    }
+
+    h3 {
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Assistente de Entrevistas Jornalísticas</h1>
+
+  <input type="text" id="tema" placeholder="Tema (ex: saúde, política, religião)">
+
+  <input type="text" id="fonte" placeholder="Quem é o entrevistado? (ex: médico, prefeito, Papa)">
+
+  <select id="tipo">
+    <option value="geral">Entrevista Geral</option>
+    <option value="investigativa">Investigativa</option>
+    <option value="perfil">Perfil</option>
+    <option value="humana">Humana</option>
+  </select>
+
+  <select id="tom">
+    <option value="formal">Formal</option>
+    <option value="neutro">Neutro</option>
+    <option value="acessivel">Acessível</option>
+  </select>
+
+  <button onclick="gerarPerguntas()">Gerar perguntas</button>
+
+  <button onclick="copiarPerguntas()">Copiar perguntas</button>
+
+  <div id="resultado"></div>
+
+  <script>
+    function ajustarTom(pergunta, tom) {
+      if (tom === "acessivel") {
+        return pergunta.replace("Quais são", "Quais são, na prática")
+                       .replace("Como", "Como, no dia a dia");
+      }
+      if (tom === "formal") {
+        return pergunta.replace("você", "o senhor / a senhora");
+      }
+      return pergunta;
+    }
+
+    function gerarPerguntas() {
+      const tema = document.getElementById("tema").value.trim().toLowerCase();
+      const fonte = document.getElementById("fonte").value.trim();
+      const tipo = document.getElementById("tipo").value;
+      const tom = document.getElementById("tom").value;
+
+      if (!tema) {
+        alert("Digite um tema!");
+        return;
+      }
+
+      let contexto = [];
+      let principais = [];
+      let aprofundamento = [];
+
+      // 🧠 CONTEXTO (temas específicos)
+      if (tema.includes("saúde")) {
+        contexto.push("Qual é o cenário atual da saúde relacionado a esse tema?");
+        contexto.push("Quais são os principais desafios enfrentados?");
+      }
+
+      else if (tema.includes("política") || tema.includes("governo")) {
+        contexto.push("Qual é o impacto dessa questão no cenário político?");
+        contexto.push("Quais decisões estão sendo tomadas neste momento?");
+      }
+
+      else if (tema.includes("segurança") || tema.includes("polícia")) {
+        contexto.push("O que motivou essa situação?");
+        contexto.push("Como as autoridades estão lidando com o caso?");
+      }
+
+      else {
+        contexto.push(`Como você explica a situação envolvendo ${tema}?`);
+        contexto.push("Por que esse tema é relevante neste momento?");
+      }
+
+      // 🎯 PRINCIPAIS (por tipo)
+
+      if (tipo === "perfil") {
+        principais.push("Como começou sua trajetória?");
+        principais.push(`Qual foi o momento mais marcante da sua atuação em ${tema}?`);
+        principais.push("Quais desafios mais te marcaram?");
+        principais.push("O que te motiva hoje?");
+      }
+
+      else if (tipo === "humana") {
+        principais.push(`Como essa situação impacta diretamente a sua vida?`);
+        principais.push("Que sentimentos você enfrentou nesse processo?");
+        principais.push("O que mudou na sua rotina?");
+        principais.push("O que você gostaria que as pessoas entendessem?");
+      }
+
+      else if (tipo === "investigativa") {
+        principais.push("Quais são os fatos mais importantes desse caso?");
+        principais.push("Existem responsabilidades definidas?");
+        principais.push("Há indícios de irregularidades?");
+        principais.push("Quais provas sustentam essa situação?");
+      }
+
+      else {
+        principais.push(`O que está acontecendo em relação a ${tema}?`);
+        principais.push("Quais são os principais desafios?");
+        principais.push("Como isso impacta a população?");
+        principais.push("Quais soluções estão sendo discutidas?");
+      }
+
+      // 🔍 APROFUNDAMENTO
+      aprofundamento.push("Quais são os próximos passos?");
+      aprofundamento.push("O que ainda precisa ser esclarecido?");
+      aprofundamento.push("Que consequências isso pode trazer?");
+
+      // Ajustar tom
+      contexto = contexto.map(p => ajustarTom(p, tom));
+      principais = principais.map(p => ajustarTom(p, tom));
+      aprofundamento = aprofundamento.map(p => ajustarTom(p, tom));
+
+      // Exibir
+      let html = "";
+
+      if (fonte) {
+        html += `<p><strong>Entrevistado:</strong> ${fonte}</p>`;
+      }
+
+      html += `<div class="bloco"><h3>Contexto</h3><ul>`;
+      contexto.forEach(p => html += `<li>${p}</li>`);
+      html += `</ul></div>`;
+
+      html += `<div class="bloco"><h3>Perguntas principais</h3><ul>`;
+      principais.forEach(p => html += `<li>${p}</li>`);
+      html += `</ul></div>`;
+
+      html += `<div class="bloco"><h3>Aprofundamento</h3><ul>`;
+      aprofundamento.forEach(p => html += `<li>${p}</li>`);
+      html += `</ul></div>`;
+
+      document.getElementById("resultado").innerHTML = html;
+    }
+
+    function copiarPerguntas() {
+      const texto = document.getElementById("resultado").innerText;
+
+      if (!texto) {
+        alert("Gere as perguntas primeiro!");
+        return;
+      }
+
+      navigator.clipboard.writeText(texto);
+      alert("Perguntas copiadas!");
+    }
+  </script>
+
+</body>
+</html>
